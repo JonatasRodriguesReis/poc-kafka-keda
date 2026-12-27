@@ -16,7 +16,7 @@ async function freePort() {
   return port;
 }
 
-test('SIGTERM lets an open request finish, then the process exits cleanly', async (t) => {
+test('SIGTERM lets an open request finish, then the process exits cleanly', { timeout: 10_000 }, async (t) => {
   const port = await freePort();
   const child = spawn(process.execPath, [entryPoint], {
     env: { ...process.env, PORT: String(port), LATENCY_MS: '400' },

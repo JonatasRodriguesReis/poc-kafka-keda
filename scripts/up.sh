@@ -73,7 +73,7 @@ up_main() {
   kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
   kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=180s
 
-  # Installs KEDA only. No autoscaler exists until scripts/mode.sh applies one.
+  # Installs KEDA only; scripts/mode.sh applies the autoscalers.
   helm upgrade --install keda keda --repo https://kedacore.github.io/charts \
     --version 2.21.2 --namespace keda --create-namespace \
     -f "${_REPO_ROOT}/k8s/keda/values.yaml" --wait --timeout 5m
@@ -87,6 +87,9 @@ up_main() {
   kubectl -n "${NS}" exec deploy/slow-api -- node src/create-topic.mjs
   kubectl apply -f "${_REPO_ROOT}/k8s/consumer.yaml"
   kubectl -n "${NS}" rollout status deployment/orders-consumer --timeout=120s
+
+  # The consumer is back in io mode, but an autoscaler from an earlier run is still active.
+  echo "Lab is up. Run ./scripts/mode.sh before the next load."
 
   unset _UP_SH_PATH _SCRIPT_DIR _REPO_ROOT
 }

@@ -26,15 +26,12 @@ retry() {
   return 1
 }
 
-# `kubectl get scaledobject` fails while the CRD is missing, even with --ignore-not-found.
-keda_installed() {
-  [ -n "$(kubectl get crd scaledobjects.keda.sh --ignore-not-found -o name)" ]
-}
-
-# Counts terminating pods too: `kubectl exec deploy/...` can pick one of them.
+# Counts terminating pods too: `kubectl exec deploy/...` can pick one of them. Skips finished pods,
+# such as evicted ones, because Kubernetes keeps them after a scale-down.
 has_pod_count() {
   local app="$1" expected="$2" pods
-  pods="$(kubectl -n "${NS}" get pods -l "app=${app}" -o name)" || return 1
+  pods="$(kubectl -n "${NS}" get pods -l "app=${app}" -o name \
+    --field-selector=status.phase!=Failed,status.phase!=Succeeded)" || return 1
   [ "$(grep -c . <<<"${pods}")" -eq "${expected}" ]
 }
 
@@ -47,7 +44,7 @@ wait_for_pod_count() {
 
 remove_autoscalers() {
   kubectl -n "${NS}" delete hpa "${CPU_HPA}" --ignore-not-found
-  if keda_installed; then
+  if [ -n "${keda_crd}" ]; then
     kubectl -n "${NS}" delete scaledobject orders-consumer --ignore-not-found --timeout=60s
     # KEDA owns this HPA; Kubernetes removes it shortly after the ScaledObject.
     kubectl -n "${NS}" wait --for=delete "hpa/${KEDA_HPA}" --timeout=60s
@@ -76,19 +73,21 @@ wait_for_hpa_metric() {
 mode="${1:-}"
 work_mode=io
 case "${mode}" in
-  none | hpa) ;;
+  none | hpa | keda) ;;
   hpa-cpu-work) work_mode=cpu ;;
-  keda)
-    if ! keda_installed; then
-      echo "KEDA is not installed yet. Run ./scripts/up.sh first." >&2
-      exit 1
-    fi
-    ;;
   *)
     echo "usage: mode.sh <none|hpa|hpa-cpu-work|keda>" >&2
     exit 2
     ;;
 esac
+
+# `kubectl get scaledobject` fails while the CRD is missing, even with --ignore-not-found, so look
+# for the CRD. A failed lookup stops the script here instead of looking like "not installed".
+keda_crd="$(kubectl get crd scaledobjects.keda.sh --ignore-not-found -o name)"
+if [ "${mode}" = keda ] && [ -z "${keda_crd}" ]; then
+  echo "KEDA is not installed yet. Run ./scripts/up.sh first." >&2
+  exit 1
+fi
 
 # Autoscalers go first: they would scale the consumer back up.
 remove_autoscalers
@@ -98,8 +97,9 @@ kubectl -n "${NS}" delete job orders-producer --ignore-not-found --cascade=foreg
 kubectl -n "${NS}" scale deployment/orders-consumer --replicas=0
 wait_for_pod_count orders-consumer 0
 
-# A demo step raises the API latency; the next run must not inherit it.
+# Outage checks stop the API and a demo step raises its latency; the next run must inherit neither.
 kubectl -n "${NS}" set env deployment/slow-api LATENCY_MS=250
+kubectl -n "${NS}" scale deployment/slow-api --replicas=1
 kubectl -n "${NS}" rollout status deployment/slow-api --timeout=120s
 wait_for_pod_count slow-api 1
 

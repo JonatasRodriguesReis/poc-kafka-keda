@@ -65,18 +65,19 @@ Three pods own one partition each. No consumer pod restarted, and the node used 
 
 ### Why the two runs differ
 
-- **The HPA checks every 15 s.** If lag is already above 110 at a check, it asks for 3 pods at once. If it is between 55 and 110, it asks for 2, and two pods almost keep up with 8 msg/s, so lag takes longer to reach 110.
-- **Lag 0 means "one pod is enough", even while messages still arrive.** Run 2 drained early, so after the 60 s scale-down window KEDA went back to 1 pod, lag grew again to about 60, and it scaled to 2. This is how lag-based scaling behaves, not a fault. A longer `stabilizationWindowSeconds` hides it; change it in both `k8s/hpa-cpu.yaml` and `k8s/keda/scaled-object.yaml` to keep the comparison fair.
+- **The HPA checks every 15 s, and the timing of that check matters.** From one pod, a lag above 100 gives 3 pods at once, and a lag between 55 and 100 gives 2. From two pods, the third needs a lag above 110, because the HPA ignores differences within 10%. Two pods almost keep up with 8 msg/s, so that takes a while.
+- **A lag of 50 or less means "one pod is enough", even while messages still arrive.** Run 2 got there early, so 60 s later (the scale-down window) it went back to 1 pod, lag grew again to about 60, and it scaled to 2. This is how lag-based scaling behaves, not a fault. A longer `stabilizationWindowSeconds` hides it; change it in both `k8s/hpa-cpu.yaml` and `k8s/keda/scaled-object.yaml` to keep the comparison fair.
 
 ### Do not combine the two autoscalers
 
 ```bash
+source scripts/env.sh
 ./scripts/mode.sh hpa
 kubectl apply -f k8s/keda/scaled-object.yaml
 ./scripts/mode.sh none
 ```
 
-KEDA rejects the second command: `the workload 'orders-consumer' of type 'apps/v1.Deployment' is already managed by the hpa 'orders-consumer-cpu'`.
+KEDA rejects the `kubectl apply`: `the workload 'orders-consumer' of type 'apps/v1.Deployment' is already managed by the hpa 'orders-consumer-cpu'`.
 
 ## Good to know
 
