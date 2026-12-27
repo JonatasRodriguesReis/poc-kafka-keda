@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import kafkajs from 'kafkajs';
 import RequestQueue from 'kafkajs/src/network/requestQueue/index.js';
-import '../src/kafka.mjs';
+import { createCommit } from '../src/kafka.mjs';
 
 function createQueue() {
   const logger = { debug() {} };
@@ -31,4 +32,12 @@ test('a waiting request still schedules a check', () => {
   const timer = queue.throttleCheckTimeoutId;
   queue.destroy();
   assert.notEqual(timer, null);
+});
+
+test('a rejected commit surfaces the broker error, so kafkajs can rejoin the group', async () => {
+  const brokerError = Object.assign(new Error('unknown member'), { type: 'UNKNOWN_MEMBER_ID' });
+  const commit = createCommit({
+    commitOffsets: async () => { throw new kafkajs.KafkaJSNonRetriableError(brokerError, { cause: brokerError }); },
+  });
+  await assert.rejects(commit([]), { type: 'UNKNOWN_MEMBER_ID' });
 });

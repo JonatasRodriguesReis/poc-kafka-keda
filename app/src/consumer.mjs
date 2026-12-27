@@ -1,6 +1,6 @@
 import { loadConfig } from './config.mjs';
 import { createHandler } from './handler.mjs';
-import { createKafka } from './kafka.mjs';
+import { createCommit, createKafka } from './kafka.mjs';
 import { doWork } from './work.mjs';
 
 const config = loadConfig(process.env);
@@ -15,7 +15,7 @@ const consumer = createKafka(config).consumer({
 
 const handle = createHandler({
   work: () => doWork(config),
-  commit: (offsets) => consumer.commitOffsets(offsets),
+  commit: createCommit(consumer),
   log: ({ id, partition, offset, ms }) =>
     console.log(`pod=${config.clientId} id=${id} partition=${partition} offset=${offset} ms=${ms}`),
 });

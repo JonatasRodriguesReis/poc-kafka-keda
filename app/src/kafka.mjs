@@ -14,3 +14,16 @@ export function createKafka({ brokers, clientId }) {
   // WARN and ERROR go to stderr, so stdout carries only our own lines and `lag.mjs --json`.
   return new Kafka({ brokers, clientId, logLevel: logLevel.WARN });
 }
+
+// kafkajs wraps a rejected commit in an error without the broker's `type`. Its run loop then
+// cannot see that the group only needs rejoining, for example after an API stall longer than
+// sessionTimeout, and crashes. Rethrow the original error instead.
+export function createCommit(consumer) {
+  return async (offsets) => {
+    try {
+      await consumer.commitOffsets(offsets);
+    } catch (error) {
+      throw error.cause ?? error;
+    }
+  };
+}
