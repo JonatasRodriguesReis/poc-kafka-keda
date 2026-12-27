@@ -14,7 +14,7 @@ Measured over three Phase 6 pairs on 2026-12-26 (`evidence/hpa-{1,2,3}.csv`, `ev
 | Peak throughput | 4.0 msg/s | 11.2-11.6 msg/s |
 | Max CPU | 35-42 m of 100 m | 43-72 m of 100 m |
 
-If the live demo fails, play the fallback in [Fallback](#fallback).
+If the live demo fails, use the fallback in [Fallback](#fallback).
 
 ## Before the talk
 
@@ -109,13 +109,15 @@ Say: KEDA feeds the HPA; it does not replace it.
 
 The HPA `TARGETS` column is average lag per replica, and KEDA caps it near `partitions * lagThreshold`. Use `lag.sh` for the true backlog.
 
+Once three replicas are up, Kubernetes may print that average in milli-units. `29334m/50 (avg)` means `29.334 / 50`, not a broken metric. Say that if the column shows an `m` suffix, then point back at `lag.sh`.
+
 ## 5. Act 2 — KEDA, same I/O-bound consumer (~4 min)
 
 ```bash
 ./scripts/load.sh
 ```
 
-Expected: replicas go to 3 within about a minute, `lag.sh` shows three pods owning one partition each, lag peaks around 123-134, drains, then replicas return to 1.
+Expected: replicas go to 3 within about a minute, `lag.sh` shows three pods owning one partition each, lag peaks around 123-134, drains, then replicas return to 1. HPA `TARGETS` may switch from `95/50 (avg)` to values like `29334m/50 (avg)` after the third pod starts; that is `29.334`, the per-replica average.
 
 Say: same load as Act 1, three pods, one partition each.
 
@@ -133,13 +135,23 @@ Say: throughput improved, not only the pod count.
 
 ## Fallback
 
-If the cluster is gone or a live act fails, the talk can still be delivered from:
+If the cluster is gone or a live act fails, deliver the talk from the files below. There is no video and no `scriptreplay` timing file; open the typescripts with `less`.
 
-- `evidence/hpa-1.csv` … `evidence/keda-3.csv` — lag, replicas, CPU every 5 s
-- `node app/src/compare.mjs evidence/hpa-1.csv evidence/keda-1.csv`
-- `evidence/captures/` — HPA, pods and lag before, during and after each act
-- `evidence/captures/act1-fallback.typescript` and `act2-fallback.typescript` — terminal recordings of both live acts
-- `docs/architecture.md` — the two signal paths
+```bash
+less evidence/captures/act1-fallback.typescript
+less evidence/captures/act2-fallback.typescript
+less evidence/captures/act1-during.txt evidence/captures/act2-during.txt
+node app/src/compare.mjs evidence/hpa-1.csv evidence/keda-1.csv
+```
+
+Walkthrough:
+
+1. Act 1 typescript, about sample 12: lag near 479, HPA still `REPLICAS 1`, CPU around 20-29%. Say lag climbed and CPU did not.
+2. Act 1b: `column -s, -t < evidence/hpa-cpu-work.csv` or `less evidence/hpa-cpu-work.csv`. CPU near 300 m, replicas 3 from about 30 s.
+3. Act 2 typescript, about sample 5: three consumer pods, `lag.sh` shows one partition each. If `TARGETS` shows `29334m`, say that is `29.334`.
+4. `compare.mjs` on pair 1: KEDA peak lag 123 against HPA 484, drain 140 s against 246 s, throughput 11.40 against 4.
+
+The CSVs and `evidence/captures/act*-{before,during,after}.txt` are the same story in shorter form. `docs/architecture.md` is the diagram.
 
 ## Do not combine the two autoscalers
 
