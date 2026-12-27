@@ -1,0 +1,38 @@
+# The workload both autoscalers target. `replicas` is only the starting point: applying this file
+# again resets it to 1.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-consumer
+  namespace: keda-lab
+  labels:
+    app: orders-consumer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orders-consumer
+  template:
+    metadata:
+      labels:
+        app: orders-consumer
+    spec:
+      # Must exceed the 5 s API timeout, so the consumer can finish its message and leave the group.
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: consumer
+          image: keda-lab-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["node", "src/consumer.mjs"]
+          env:
+            - name: WORK_MODE
+              value: io
+            - name: WORK_MS
+              value: "250"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 128Mi

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Create or reuse the keda-lab Kind cluster, apply the 3 GiB memory cap,
-# then apply the namespace, metrics-server, app image, Kafka, slow-api and topic. Safe to re-run.
+# then apply the namespace, metrics-server, app image, Kafka, slow-api, topic and consumer. Safe to re-run.
 set -euo pipefail
 
 if [ -n "${BASH_VERSION:-}" ]; then
@@ -80,6 +80,8 @@ up_main() {
   kubectl apply -f "${_REPO_ROOT}/k8s/slow-api.yaml"
   kubectl -n "${NS}" rollout status deployment/slow-api --timeout=120s
   kubectl -n "${NS}" exec deploy/slow-api -- node src/create-topic.mjs
+  kubectl apply -f "${_REPO_ROOT}/k8s/consumer.yaml"
+  kubectl -n "${NS}" rollout status deployment/orders-consumer --timeout=120s
 
   unset _UP_SH_PATH _SCRIPT_DIR _REPO_ROOT
 }
