@@ -1,0 +1,31 @@
+# Act 2: scales the consumer on consumer lag. KEDA creates the HPA keda-hpa-orders-consumer from this.
+# Same replica range and scale-down behavior as k8s/hpa-cpu.yaml, so the two runs differ only in
+# the signal. Apply it through scripts/mode.sh, which first removes the other autoscaler.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: orders-consumer
+  namespace: keda-lab
+spec:
+  scaleTargetRef:
+    name: orders-consumer
+  minReplicaCount: 1
+  maxReplicaCount: 3
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 60
+  triggers:
+    - type: kafka
+      metadata:
+        # The full DNS name: KEDA connects from its own namespace.
+        bootstrapServers: kafka.keda-lab.svc.cluster.local:9092
+        consumerGroup: orders-consumers
+        topic: orders
+        # Target lag per replica, so the desired count is about total lag / 50.
+        lagThreshold: "50"
+        # Matches the consumer's fromBeginning: true.
+        offsetResetPolicy: earliest
+        # Protocol level of KEDA's Kafka client, not the broker version.
+        version: 3.6.0

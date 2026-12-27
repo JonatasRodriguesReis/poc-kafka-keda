@@ -1,0 +1,20 @@
+=== Act 2 before load 2026-12-27T00:34:37-04:00 ===
+--- scaledobject ---
+NAME              SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE    FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
+orders-consumer   apps/v1.Deployment   orders-consumer   1     3     True    Unknown   False      False    kafka                        16s
+--- hpa ---
+NAME                       REFERENCE                    TARGETS      MINPODS   MAXPODS   REPLICAS   AGE
+keda-hpa-orders-consumer   Deployment/orders-consumer   0/50 (avg)   1         3         1          16s
+--- pods ---
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-b8jz8   1/1     Running   0          23s
+--- keda ---
+NAME                                               READY   STATUS    RESTARTS      AGE
+keda-admission-webhooks-5677d95b7-ll9gw            1/1     Running   0             90m
+keda-operator-794b6d5c9-lx724                      1/1     Running   1 (90m ago)   90m
+keda-operator-metrics-apiserver-5fd6887877-78sk5   1/1     Running   0             90m
+--- lag ---
+total lag 0  committed 16985  (topic orders, group orders-consumers)
+  partition 0  lag     0  owner orders-consumer-68d77c85b5-b8jz8
+  partition 1  lag     0  owner orders-consumer-68d77c85b5-b8jz8
+  partition 2  lag     0  owner orders-consumer-68d77c85b5-b8jz8

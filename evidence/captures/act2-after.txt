@@ -1,0 +1,11 @@
+=== Act 2 after drain (fallback recording) 2026-12-27T00:46:08-04:00 ===
+NAME              SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
+orders-consumer   apps/v1.Deployment   orders-consumer   1     3     True    False    False      False    kafka                        5m21s
+NAME                       REFERENCE                    TARGETS      MINPODS   MAXPODS   REPLICAS   AGE
+keda-hpa-orders-consumer   Deployment/orders-consumer   0/50 (avg)   1         3         1          5m21s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-jbl4w   1/1     Running   0          5m28s
+total lag 0  committed 18905  (topic orders, group orders-consumers)
+  partition 0  lag     0  owner orders-consumer-68d77c85b5-jbl4w
+  partition 1  lag     0  owner orders-consumer-68d77c85b5-jbl4w
+  partition 2  lag     0  owner orders-consumer-68d77c85b5-jbl4w

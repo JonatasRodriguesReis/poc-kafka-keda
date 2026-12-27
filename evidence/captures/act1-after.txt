@@ -1,0 +1,9 @@
+=== Act 1 after drain (fallback recording) 2026-12-27T00:40:29-04:00 ===
+NAME                  REFERENCE                    TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 9%/70%   1         3         1          5m16s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          5m23s
+total lag 0  committed 17945  (topic orders, group orders-consumers)
+  partition 0  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag     0  owner orders-consumer-68d77c85b5-7fks4

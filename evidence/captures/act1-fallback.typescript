@@ -1,0 +1,259 @@
+Script started on 2026-12-27 00:35:29-04:00 [<not executed on terminal>]
+=== hpa fallback recording 2026-12-27T00:35:29-04:00 ===
+NAME              READY   UP-TO-DATE   AVAILABLE   AGE
+orders-consumer   1/1     1            1           143m
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 23%/70%   1         3         1          16s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          23s
+total lag 0  committed 16985  (topic orders, group orders-consumers)
+  partition 0  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag     0  owner orders-consumer-68d77c85b5-7fks4
+job.batch/orders-producer created
+Sending 960 messages: 8 msg/s for 120 s.
+----- sample 1 00:35:30 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 23%/70%   1         3         1          18s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          25s
+total lag 0  committed 16985  (topic orders, group orders-consumers)
+  partition 0  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag     0  owner orders-consumer-68d77c85b5-7fks4
+----- sample 2 00:35:42 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 23%/70%   1         3         1          29s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          36s
+total lag 45  committed 17027  (topic orders, group orders-consumers)
+  partition 0  lag    18  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    18  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag     9  owner orders-consumer-68d77c85b5-7fks4
+----- sample 3 00:35:53 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 23%/70%   1         3         1          40s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          47s
+total lag 92  committed 17071  (topic orders, group orders-consumers)
+  partition 0  lag    20  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    36  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag    36  owner orders-consumer-68d77c85b5-7fks4
+----- sample 4 00:36:04 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 29%/70%   1         3         1          51s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          58s
+total lag 137  committed 17115  (topic orders, group orders-consumers)
+  partition 0  lag    41  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    55  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag    41  owner orders-consumer-68d77c85b5-7fks4
+----- sample 5 00:36:15 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 21%/70%   1         3         1          63s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          70s
+total lag 184  committed 17159  (topic orders, group orders-consumers)
+  partition 0  lag    46  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    67  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag    71  owner orders-consumer-68d77c85b5-7fks4
+----- sample 6 00:36:27 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 21%/70%   1         3         1          74s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          81s
+total lag 229  committed 17203  (topic orders, group orders-consumers)
+  partition 0  lag    75  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    75  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag    79  owner orders-consumer-68d77c85b5-7fks4
+----- sample 7 00:36:38 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 22%/70%   1         3         1          85s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          92s
+total lag 275  committed 17247  (topic orders, group orders-consumers)
+  partition 0  lag    91  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag   105  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag    79  owner orders-consumer-68d77c85b5-7fks4
+----- sample 8 00:36:49 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 22%/70%   1         3         1          96s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          103s
+total lag 320  committed 17290  (topic orders, group orders-consumers)
+  partition 0  lag   109  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag   108  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag   103  owner orders-consumer-68d77c85b5-7fks4
+----- sample 9 00:37:00 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 25%/70%   1         3         1          107s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          114s
+total lag 366  committed 17334  (topic orders, group orders-consumers)
+  partition 0  lag   116  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag   138  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag   112  owner orders-consumer-68d77c85b5-7fks4
+----- sample 10 00:37:11 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 25%/70%   1         3         1          118s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          2m6s
+total lag 411  committed 17378  (topic orders, group orders-consumers)
+  partition 0  lag   127  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag   142  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag   142  owner orders-consumer-68d77c85b5-7fks4
+----- sample 11 00:37:22 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 24%/70%   1         3         1          2m10s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          2m17s
+total lag 456  committed 17421  (topic orders, group orders-consumers)
+  partition 0  lag   146  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag   165  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag   145  owner orders-consumer-68d77c85b5-7fks4
+----- sample 12 00:37:33 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 21%/70%   1         3         1          2m21s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          2m28s
+total lag 479  committed 17466  (topic orders, group orders-consumers)
+  partition 0  lag   168  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag   168  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag   143  owner orders-consumer-68d77c85b5-7fks4
+----- sample 13 00:37:45 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 20%/70%   1         3         1          2m32s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          2m39s
+total lag 434  committed 17511  (topic orders, group orders-consumers)
+  partition 0  lag   142  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag   150  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag   142  owner orders-consumer-68d77c85b5-7fks4
+----- sample 14 00:37:56 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 20%/70%   1         3         1          2m43s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          2m50s
+total lag 392  committed 17553  (topic orders, group orders-consumers)
+  partition 0  lag   142  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag   116  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag   134  owner orders-consumer-68d77c85b5-7fks4
+----- sample 15 00:38:07 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 21%/70%   1         3         1          2m54s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          3m1s
+total lag 347  committed 17598  (topic orders, group orders-consumers)
+  partition 0  lag   116  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag   115  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag   116  owner orders-consumer-68d77c85b5-7fks4
+----- sample 16 00:38:18 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 22%/70%   1         3         1          3m6s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          3m13s
+total lag 304  committed 17641  (topic orders, group orders-consumers)
+  partition 0  lag    98  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    90  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag   116  owner orders-consumer-68d77c85b5-7fks4
+----- sample 17 00:38:30 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 27%/70%   1         3         1          3m17s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          3m24s
+total lag 259  committed 17686  (topic orders, group orders-consumers)
+  partition 0  lag    90  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    79  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag    90  owner orders-consumer-68d77c85b5-7fks4
+----- sample 18 00:38:41 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 27%/70%   1         3         1          3m28s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          3m35s
+total lag 215  committed 17730  (topic orders, group orders-consumers)
+  partition 0  lag    87  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    64  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag    64  owner orders-consumer-68d77c85b5-7fks4
+----- sample 19 00:38:52 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 25%/70%   1         3         1          3m40s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          3m47s
+total lag 171  committed 17774  (topic orders, group orders-consumers)
+  partition 0  lag    64  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    64  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag    43  owner orders-consumer-68d77c85b5-7fks4
+----- sample 20 00:39:04 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 25%/70%   1         3         1          3m51s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          3m58s
+total lag 128  committed 17817  (topic orders, group orders-consumers)
+  partition 0  lag    38  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    52  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag    38  owner orders-consumer-68d77c85b5-7fks4
+----- sample 21 00:39:15 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 29%/70%   1         3         1          4m2s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          4m9s
+total lag 82  committed 17863  (topic orders, group orders-consumers)
+  partition 0  lag    38  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    12  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag    32  owner orders-consumer-68d77c85b5-7fks4
+----- sample 22 00:39:26 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 29%/70%   1         3         1          4m13s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          4m20s
+total lag 38  committed 17907  (topic orders, group orders-consumers)
+  partition 0  lag    14  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag    12  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag    12  owner orders-consumer-68d77c85b5-7fks4
+----- sample 23 00:39:37 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 20%/70%   1         3         1          4m25s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          4m32s
+total lag 0  committed 17945  (topic orders, group orders-consumers)
+  partition 0  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag     0  owner orders-consumer-68d77c85b5-7fks4
+----- sample 24 00:39:49 -----
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 21%/70%   1         3         1          4m36s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          4m43s
+total lag 0  committed 17945  (topic orders, group orders-consumers)
+  partition 0  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag     0  owner orders-consumer-68d77c85b5-7fks4
+----- sample 25 00:40:00 -----
+NAME                  REFERENCE                    TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 8%/70%   1         3         1          4m47s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          4m54s
+total lag 0  committed 17945  (topic orders, group orders-consumers)
+  partition 0  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag     0  owner orders-consumer-68d77c85b5-7fks4
+----- sample 26 00:40:11 -----
+NAME                  REFERENCE                    TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 8%/70%   1         3         1          4m58s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          5m5s
+total lag 0  committed 17945  (topic orders, group orders-consumers)
+  partition 0  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag     0  owner orders-consumer-68d77c85b5-7fks4
+=== after ===
+NAME                  REFERENCE                    TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 3%/70%   1         3         1          5m9s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-7fks4   1/1     Running   0          5m17s
+total lag 0  committed 17945  (topic orders, group orders-consumers)
+  partition 0  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 1  lag     0  owner orders-consumer-68d77c85b5-7fks4
+  partition 2  lag     0  owner orders-consumer-68d77c85b5-7fks4
+
+Script done on 2026-12-27 00:40:24-04:00 [COMMAND_EXIT_CODE="0"]

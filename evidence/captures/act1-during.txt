@@ -1,0 +1,15 @@
+=== Act 1 during load (rehearsal capture) 2026-12-27T00:26:43-04:00 ===
+--- hpa ---
+NAME                  REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-consumer-cpu   Deployment/orders-consumer   cpu: 24%/70%   1         3         1          2m8s
+--- pods ---
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-v974s   1/1     Running   0          2m14s
+--- lag ---
+total lag 368  committed 15416  (topic orders, group orders-consumers)
+  partition 0  lag   114  owner orders-consumer-68d77c85b5-v974s
+  partition 1  lag   115  owner orders-consumer-68d77c85b5-v974s
+  partition 2  lag   139  owner orders-consumer-68d77c85b5-v974s
+--- top ---
+NAME                               CPU(cores)   MEMORY(bytes)   
+orders-consumer-68d77c85b5-v974s   24m          23Mi            

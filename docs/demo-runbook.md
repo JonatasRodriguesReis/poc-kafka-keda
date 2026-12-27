@@ -1,85 +1,160 @@
 # Demo runbook
 
-Measured results for each act. Phase 7 turns this into the full script for the talk.
+17-minute live demo. Images are already in the cluster after `up.sh`, so the talk itself needs no network.
 
-All runs use the default load: 8 msg/s for 120 s, 960 messages. Values are from single runs on 2026-12-26; Phase 6 records three runs of each.
+Default load: 8 msg/s for 120 s, 960 messages. Source `scripts/env.sh` in every new shell.
 
-## Act 1: CPU HPA, consumer waits on the API
+Measured over three Phase 6 pairs on 2026-12-26 (`evidence/hpa-{1,2,3}.csv`, `evidence/keda-{1,2,3}.csv`):
+
+| | CPU HPA | KEDA |
+|---|---|---|
+| Peak lag | 484-490 | 123-134 |
+| Drain (`lag <= 10`) | 245-246 s | 130-140 s |
+| Max replicas | 1 | 3 |
+| Peak throughput | 4.0 msg/s | 11.2-11.6 msg/s |
+| Max CPU | 35-42 m of 100 m | 43-72 m of 100 m |
+
+If the live demo fails, play the fallback in [Fallback](#fallback).
+
+## Before the talk
 
 ```bash
+./scripts/up.sh
 ./scripts/mode.sh hpa
-./scripts/load.sh
+./scripts/load.sh          # warm-up; wait until lag is falling, then:
+./scripts/mode.sh hpa      # reset to a clean Act 1 start
 ```
 
-| What | Measured |
-|---|---|
-| Highest CPU | **32%** of the request, against a 70% target; usually 19-26% |
-| Replicas | 1 for the whole run |
-| Lag | grew by about 4 per second, to 479 when the load ended |
+Say: the images are already in the cluster, so the demo does not need the network.
 
-### Slower API during the run
+Open three terminals, each with `source scripts/env.sh`:
+
+```bash
+# terminal 1
+kubectl -n "$NS" get hpa -w
+
+# terminal 2
+kubectl -n "$NS" get pods -w
+
+# terminal 3
+while true; do ./scripts/lag.sh; echo; sleep 5; done
+```
+
+## 1. Show the starting point (~1 min)
 
 ```bash
 source scripts/env.sh
-kubectl -n $NS set env deploy/slow-api LATENCY_MS=500
+kubectl -n "$NS" get deploy/orders-consumer
+kubectl -n "$NS" get hpa
+./scripts/lag.sh
 ```
 
-| What | At 250 ms | At 500 ms |
-|---|---|---|
-| CPU | 22-25% | down to 13% |
-| Lag growth | about 4 per second | about 6 per second |
-| Replicas | 1 | 1 |
+Expected: one replica, HPA `cpu: …%/70%` with `REPLICAS` 1, lag 0, that one pod owns partitions 0, 1 and 2.
 
-The lag change is visible at once. The CPU drop takes about 40 s to show, because metrics arrive late. `mode.sh` sets the latency back to 250.
+Say: one consumer, three partitions, and an HPA that only watches CPU.
 
-## Act 1b: the same HPA, consumer burns CPU
+## 2. Act 1 — CPU HPA, I/O-bound consumer (~4 min)
 
 ```bash
+./scripts/load.sh
+```
+
+Watch the three terminals. After about 90 s:
+
+```text
+HPA TARGETS around 20-30%/70%, REPLICAS 1
+lag a few hundred, still climbing
+one pod still owns all three partitions
+```
+
+You do not need to wait for the drain. Lag peaked at 484-490 in the recorded runs and took about four minutes to clear, with replicas stuck at 1.
+
+Say: lag is climbing and CPU is not, so the HPA is doing what it was asked; CPU was the wrong signal.
+
+Optional, if time remains: make the API slower and show lag grow faster while CPU falls.
+
+```bash
+kubectl -n "$NS" set env deploy/slow-api LATENCY_MS=500
+# afterwards, mode.sh puts LATENCY_MS back to 250
+```
+
+## 3. Act 1b — same HPA, CPU-bound consumer (~1 min, from the recording)
+
+Do not run this live unless Act 1 finished early. Show `evidence/hpa-cpu-work.csv` or the Act 1b capture.
+
+```bash
+# only if you are running it live
 ./scripts/mode.sh hpa-cpu-work
 ./scripts/load.sh
 ```
 
-| What | Measured |
-|---|---|
-| Highest CPU | 301%, which is the pod's 300m limit |
-| Replicas | 1 to 3 in one step, about 35 s after the load started |
-| Lag | peaked near 130, back to 0 about 95 s after the load started |
-| Scale-down | back to 1 about 85 s after the load ended |
+Expected from `evidence/hpa-cpu-work.csv`: CPU reaches about 300 m, replicas go from 1 to 3 about 30 s after the load starts, lag peaks near 137 and is back to 0 when the 120 s load ends.
 
-## Act 2: KEDA, consumer waits on the API
+Say: the HPA works; the signal was wrong.
+
+## 4. Switch to KEDA (~2 min)
 
 ```bash
 ./scripts/mode.sh keda
+kubectl -n "$NS" get scaledobject
+kubectl -n "$NS" get hpa
+kubectl -n keda get pods
+```
+
+Expected: ScaledObject `READY True`, HPA `keda-hpa-orders-consumer` with `TARGETS` like `0/50 (avg)`, three KEDA pods Running.
+
+Say: KEDA feeds the HPA; it does not replace it.
+
+`ACTIVE` on the ScaledObject can read `False` while `minReplicaCount` is 1. That flag is about scaling from zero. Watch HPA `TARGETS` and replica count instead.
+
+The HPA `TARGETS` column is average lag per replica, and KEDA caps it near `partitions * lagThreshold`. Use `lag.sh` for the true backlog.
+
+## 5. Act 2 — KEDA, same I/O-bound consumer (~4 min)
+
+```bash
 ./scripts/load.sh
 ```
 
-| What | Run 1 | Run 2 |
-|---|---|---|
-| Replicas | 1, 2, 3 | 1, 3 |
-| Third pod requested | about 70 s after the load started | about 30 s |
-| Peak lag | 126 | 126 |
-| Lag first back to 0 | about 125 s | about 90 s |
-| Scale-down | to 1, about 50 s after the load ended | to 1 **during** the load, then 2, then 1 |
+Expected: replicas go to 3 within about a minute, `lag.sh` shows three pods owning one partition each, lag peaks around 123-134, drains, then replicas return to 1.
 
-Three pods own one partition each. No consumer pod restarted, and the node used at most 1.32 GiB of 3 GiB.
+Say: same load as Act 1, three pods, one partition each.
 
-### Why the two runs differ
+KEDA can scale back to 1 while the producer is still sending, if lag falls to 50 or less. Sixty seconds later lag grows again and it scales back up. That is lag-based scaling, not a fault. The recorded KEDA runs still finished with lower peak lag, earlier drain, and about 2.8× the HPA throughput.
 
-- **The HPA checks every 15 s, and the timing of that check matters.** From one pod, a lag above 100 gives 3 pods at once, and a lag between 55 and 100 gives 2. From two pods, the third needs a lag above 110, because the HPA ignores differences within 10%. Two pods almost keep up with 8 msg/s, so that takes a while.
-- **A lag of 50 or less means "one pod is enough", even while messages still arrive.** Run 2 got there early, so 60 s later (the scale-down window) it went back to 1 pod, lag grew again to about 60, and it scaled to 2. This is how lag-based scaling behaves, not a fault. A longer `stabilizationWindowSeconds` hides it; change it in both `k8s/hpa-cpu.yaml` and `k8s/keda/scaled-object.yaml` to keep the comparison fair.
-
-### Do not combine the two autoscalers
+## 6. Compare the recordings (~2 min)
 
 ```bash
-source scripts/env.sh
+node app/src/compare.mjs evidence/hpa-1.csv evidence/keda-1.csv
+node app/src/compare.mjs evidence/hpa-2.csv evidence/keda-2.csv
+node app/src/compare.mjs evidence/hpa-3.csv evidence/keda-3.csv
+```
+
+Say: throughput improved, not only the pod count.
+
+## Fallback
+
+If the cluster is gone or a live act fails, the talk can still be delivered from:
+
+- `evidence/hpa-1.csv` … `evidence/keda-3.csv` — lag, replicas, CPU every 5 s
+- `node app/src/compare.mjs evidence/hpa-1.csv evidence/keda-1.csv`
+- `evidence/captures/` — HPA, pods and lag before, during and after each act
+- `evidence/captures/act1-fallback.typescript` and `act2-fallback.typescript` — terminal recordings of both live acts
+- `docs/architecture.md` — the two signal paths
+
+## Do not combine the two autoscalers
+
+```bash
 ./scripts/mode.sh hpa
 kubectl apply -f k8s/keda/scaled-object.yaml
 ./scripts/mode.sh none
 ```
 
-KEDA rejects the `kubectl apply`: `the workload 'orders-consumer' of type 'apps/v1.Deployment' is already managed by the hpa 'orders-consumer-cpu'`.
+KEDA rejects the apply: `the workload 'orders-consumer' of type 'apps/v1.Deployment' is already managed by the hpa 'orders-consumer-cpu'`.
 
 ## Good to know
 
 - `keda-operator` shows one restart after the first install. It creates its certificates, then exits once to load them.
 - Run one `mode.sh` at a time. Two at once undo each other's changes.
+- `up.sh` rebuilds the image and needs the network. Do not run it during the talk.
+- After changing `app/`, run `./scripts/build.sh`. The image tag does not change, so pods keep the old code until they restart.
+- The whole node stayed between 1.33 and 1.46 GiB of the 3 GiB cap during the recorded KEDA runs.

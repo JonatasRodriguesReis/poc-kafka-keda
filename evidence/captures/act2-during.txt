@@ -1,0 +1,17 @@
+=== Act 2 during load (fallback recording) 2026-12-27T00:41:58-04:00 ===
+NAME              SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
+orders-consumer   apps/v1.Deployment   orders-consumer   1     3     True    True     False      False    kafka                        71s
+NAME                       REFERENCE                    TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+keda-hpa-orders-consumer   Deployment/orders-consumer   58/50 (avg)   1         3         2          71s
+NAME                               READY   STATUS    RESTARTS   AGE
+orders-consumer-68d77c85b5-jbl4w   1/1     Running   0          78s
+orders-consumer-68d77c85b5-nfdhj   1/1     Running   0          26s
+orders-consumer-68d77c85b5-t547c   1/1     Running   0          11s
+NAME              READY   UP-TO-DATE   AVAILABLE   AGE
+orders-consumer   3/3     3            3           149m
+total lag 98  committed 18241  (topic orders, group orders-consumers)
+  partition 0  lag    33  owner orders-consumer-68d77c85b5-jbl4w
+  partition 1  lag    30  owner orders-consumer-68d77c85b5-nfdhj
+  partition 2  lag    35  owner orders-consumer-68d77c85b5-t547c
+CONTAINER ID   NAME                     CPU %     MEM USAGE / LIMIT   MEM %     NET I/O          BLOCK I/O        PIDS
+7015fd080c3e   keda-lab-control-plane   35.27%    1.416GiB / 3GiB     47.20%    313MB / 62.3MB   306MB / 5.48GB   665

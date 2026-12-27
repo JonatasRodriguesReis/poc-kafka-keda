@@ -1,0 +1,21 @@
+=== compare pairs ===
+metric            hpa-1  keda-1
+peakLag           484    123   
+maxReplicas       1      3     
+maxCpuMillicores  38     43    
+drainedAtSec      246    140   
+peakThroughput    4      11.40 
+
+metric            hpa-2  keda-2
+peakLag           490    125   
+maxReplicas       1      3     
+maxCpuMillicores  42     72    
+drainedAtSec      245    135   
+peakThroughput    4.03   11.20 
+
+metric            hpa-3  keda-3
+peakLag           489    134   
+maxReplicas       1      3     
+maxCpuMillicores  35     69    
+drainedAtSec      245    130   
+peakThroughput    4      11.57 
