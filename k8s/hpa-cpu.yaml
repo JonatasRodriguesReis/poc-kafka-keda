@@ -1,0 +1,25 @@
+# Act 1: scales the consumer on CPU. Same replica range and scale-down behavior as
+# k8s/keda/scaled-object.yaml, so the two runs differ only in the signal.
+# Apply it through scripts/mode.sh, which first removes the other autoscaler.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: orders-consumer-cpu
+  namespace: keda-lab
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: orders-consumer
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60
