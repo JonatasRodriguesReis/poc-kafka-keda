@@ -45,3 +45,40 @@ The lag change is visible at once. The CPU drop takes about 40 s to show, becaus
 | Replicas | 1 to 3 in one step, about 35 s after the load started |
 | Lag | peaked near 130, back to 0 about 95 s after the load started |
 | Scale-down | back to 1 about 85 s after the load ended |
+
+## Act 2: KEDA, consumer waits on the API
+
+```bash
+./scripts/mode.sh keda
+./scripts/load.sh
+```
+
+| What | Run 1 | Run 2 |
+|---|---|---|
+| Replicas | 1, 2, 3 | 1, 3 |
+| Third pod requested | about 70 s after the load started | about 30 s |
+| Peak lag | 126 | 126 |
+| Lag first back to 0 | about 125 s | about 90 s |
+| Scale-down | to 1, about 50 s after the load ended | to 1 **during** the load, then 2, then 1 |
+
+Three pods own one partition each. No consumer pod restarted, and the node used at most 1.32 GiB of 3 GiB.
+
+### Why the two runs differ
+
+- **The HPA checks every 15 s.** If lag is already above 110 at a check, it asks for 3 pods at once. If it is between 55 and 110, it asks for 2, and two pods almost keep up with 8 msg/s, so lag takes longer to reach 110.
+- **Lag 0 means "one pod is enough", even while messages still arrive.** Run 2 drained early, so after the 60 s scale-down window KEDA went back to 1 pod, lag grew again to about 60, and it scaled to 2. This is how lag-based scaling behaves, not a fault. A longer `stabilizationWindowSeconds` hides it; change it in both `k8s/hpa-cpu.yaml` and `k8s/keda/scaled-object.yaml` to keep the comparison fair.
+
+### Do not combine the two autoscalers
+
+```bash
+./scripts/mode.sh hpa
+kubectl apply -f k8s/keda/scaled-object.yaml
+./scripts/mode.sh none
+```
+
+KEDA rejects the second command: `the workload 'orders-consumer' of type 'apps/v1.Deployment' is already managed by the hpa 'orders-consumer-cpu'`.
+
+## Good to know
+
+- `keda-operator` shows one restart after the first install. It creates its certificates, then exits once to load them.
+- Run one `mode.sh` at a time. Two at once undo each other's changes.

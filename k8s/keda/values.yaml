@@ -1,0 +1,18 @@
+# Helm values for the KEDA chart, installed by scripts/up.sh. Only memory changes: the chart's
+# default limit is 1000Mi per component, too much for a node capped at 3 GiB.
+resources:
+  operator:
+    requests:
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+  metricServer:
+    requests:
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+  webhooks:
+    requests:
+      memory: 64Mi
+    limits:
+      memory: 256Mi

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Create or reuse the keda-lab Kind cluster, apply the 3 GiB memory cap,
-# then apply the namespace, metrics-server, app image, Kafka, slow-api, topic and consumer. Safe to re-run.
+# then apply the namespace, metrics-server, KEDA, app image, Kafka, slow-api, topic and consumer. Safe to re-run.
 set -euo pipefail
 
 if [ -n "${BASH_VERSION:-}" ]; then
@@ -72,6 +72,11 @@ up_main() {
   kubectl apply -k "${_REPO_ROOT}/k8s/metrics-server"
   kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
   kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=180s
+
+  # Installs KEDA only. No autoscaler exists until scripts/mode.sh applies one.
+  helm upgrade --install keda keda --repo https://kedacore.github.io/charts \
+    --version 2.21.2 --namespace keda --create-namespace \
+    -f "${_REPO_ROOT}/k8s/keda/values.yaml" --wait --timeout 5m
 
   # The image must be in the node before slow-api starts, and slow-api hosts the topic command.
   "${_SCRIPT_DIR}/build.sh"
