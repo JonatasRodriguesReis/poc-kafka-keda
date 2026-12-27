@@ -4,11 +4,22 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { readPositiveInt } from './config.mjs';
 
 const latencyMs = readPositiveInt(process.env, 'LATENCY_MS', 250);
+const port = readPositiveInt(process.env, 'PORT', 8080);
 
-createServer(async (_req, res) => {
+// A stopping pod can still receive requests until the Service stops routing to it.
+const DRAIN_MS = 2000;
+let stopping = false;
+
+const server = createServer(async (_req, res) => {
   await sleep(latencyMs);
+  // Without this, the client would reuse the connection to a pod that is going away.
+  if (stopping) res.setHeader('Connection', 'close');
   res.end('ok\n');
-}).listen(8080, () => console.log(`slow-api listening on 8080, latency ${latencyMs} ms`));
+}).listen(port, () => console.log(`slow-api listening on ${port}, latency ${latencyMs} ms`));
 
-// PID 1 ignores SIGTERM unless it is handled, which would delay every pod deletion by 30 s.
-process.on('SIGTERM', () => process.exit(0));
+// Changing LATENCY_MS during a demo replaces this pod under load, so open requests must finish.
+process.once('SIGTERM', async () => {
+  stopping = true;
+  await sleep(DRAIN_MS);
+  server.close(() => process.exit(0));
+});

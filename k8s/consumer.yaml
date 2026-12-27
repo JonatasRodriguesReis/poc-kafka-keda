@@ -9,6 +9,9 @@ metadata:
     app: orders-consumer
 spec:
   replicas: 1
+  # There is no readiness probe, so without this `rollout status` accepts a pod that is about to
+  # crash, for example on an invalid WORK_MODE.
+  minReadySeconds: 5
   selector:
     matchLabels:
       app: orders-consumer

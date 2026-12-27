@@ -16,5 +16,8 @@ export KUBECONFIG="${_REPO_ROOT}/.kube/config"
 export CLUSTER=keda-lab
 export NS=keda-lab
 export APP_IMAGE=keda-lab-app:1.0.0
+# A separate Helm config: the POC neither depends on nor changes the user's own repositories.
+export HELM_REPOSITORY_CONFIG="${_REPO_ROOT}/.kube/helm/repositories.yaml"
+export HELM_REPOSITORY_CACHE="${_REPO_ROOT}/.kube/helm/cache"
 
 unset _ENV_SH_PATH _ENV_SH_DIR _REPO_ROOT
