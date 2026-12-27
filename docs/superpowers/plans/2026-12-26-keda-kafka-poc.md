@@ -57,18 +57,18 @@ The spec had no phase for the HPA limitation. Phase 4 adds it.
 
 ## Memory budget
 
-Limits are pinned. "Expected" values are estimates until Phase 6 measures them.
+Limits are pinned. Measured on 2026-12-26 from `kubectl top` and `docker stats` during the Phase 6 KEDA runs.
 
-| Component | Request | Limit | Expected |
+| Component | Request | Limit | Measured |
 |---|---|---|---|
-| Kind control plane | n/a | n/a | 700-900 MiB |
-| Kafka (`-Xmx256m`) | 384Mi | 512Mi | 250-400 MiB |
-| KEDA operator, metrics API, webhooks | 64Mi each | 256Mi each | 150-250 MiB total |
-| metrics-server | 64Mi | 128Mi | 30-50 MiB |
-| `slow-api` | 64Mi | 192Mi | 45-60 MiB |
-| Consumers, 3 pods | 64Mi each | 128Mi each | 150-210 MiB total |
-| Producer Job | 64Mi | 128Mi | 50-60 MiB |
-| **Total** | | | **about 1.4-1.9 GiB** |
+| Kind control plane (kube-system + local-path) | n/a | n/a | about 550 MiB |
+| Kafka (`-Xmx256m`) | 384Mi | 512Mi | 249 MiB idle |
+| KEDA operator, metrics API, webhooks | 64Mi each | 256Mi each | 75 MiB total (30+31+14) |
+| metrics-server | 64Mi | 128Mi | 26 MiB |
+| `slow-api` | 64Mi | 192Mi | 15 MiB |
+| Consumers, 1 pod / 3 pods | 64Mi each | 128Mi each | 24 MiB / about 72 MiB |
+| Producer Job | 64Mi | 128Mi | present only during load |
+| **Whole node (`docker stats`)** | | | **1.33-1.46 GiB of 3 GiB** |
 
 If usage passes 2.5 GiB, in this order: set `webhooks.enabled: false` in the KEDA values, lower Kafka to `-Xmx192m`, then move Kafka to a separate machine as the spec suggests.
 
@@ -82,7 +82,15 @@ If usage passes 2.5 GiB, in this order: set `webhooks.enabled: false` in the KED
 | CPU request, HPA target | 100m, 70% | A waiting consumer should stay far below 70m |
 | `lagThreshold` | 50 | 3 replicas requested once lag passes 100 |
 
-Expected: with the CPU HPA, lag peaks near 500 and takes about 4 minutes from the start to drain. With KEDA, lag peaks around 150-250 and drains in about 2 to 2.5 minutes. These are calculated, not measured; replace them with Phase 6 results before they go on a slide.
+Measured over three recorded pairs on 2026-12-26 (`evidence/hpa-{1,2,3}.csv`, `evidence/keda-{1,2,3}.csv`):
+
+| | CPU HPA | KEDA |
+|---|---|---|
+| Peak lag | 484-490 | 123-134 |
+| Drain (`lag <= 10`) | 245-246 s | 130-140 s |
+| Max replicas | 1 | 3 |
+| Peak throughput (best 30 s) | 4.0 msg/s | 11.2-11.6 msg/s |
+| Max CPU | 35-42 m | 43-72 m |
 
 ## Review Focus
 
