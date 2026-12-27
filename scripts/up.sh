@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Create or reuse the keda-lab Kind cluster, apply the 3 GiB memory cap,
-# then apply the namespace and metrics-server. Safe to re-run.
+# then apply the namespace, metrics-server, app image, Kafka, slow-api and topic. Safe to re-run.
 set -euo pipefail
 
 if [ -n "${BASH_VERSION:-}" ]; then
@@ -72,6 +72,14 @@ up_main() {
   kubectl apply -k "${_REPO_ROOT}/k8s/metrics-server"
   kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
   kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=180s
+
+  # The image must be in the node before slow-api starts, and slow-api hosts the topic command.
+  "${_SCRIPT_DIR}/build.sh"
+  kubectl apply -f "${_REPO_ROOT}/k8s/kafka.yaml"
+  kubectl -n "${NS}" rollout status deployment/kafka --timeout=180s
+  kubectl apply -f "${_REPO_ROOT}/k8s/slow-api.yaml"
+  kubectl -n "${NS}" rollout status deployment/slow-api --timeout=120s
+  kubectl -n "${NS}" exec deploy/slow-api -- node src/create-topic.mjs
 
   unset _UP_SH_PATH _SCRIPT_DIR _REPO_ROOT
 }

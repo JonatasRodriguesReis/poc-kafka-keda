@@ -1,0 +1,31 @@
+# Template: scripts/load.sh replaces __RATE__ and __DURATION__. Do not apply it directly.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: orders-producer
+  namespace: keda-lab
+spec:
+  # A retry would send the messages again and make runs incomparable.
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: orders-producer
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: producer
+          image: keda-lab-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["node", "src/producer.mjs"]
+          env:
+            - name: RATE
+              value: "__RATE__"
+            - name: DURATION_SEC
+              value: "__DURATION__"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi

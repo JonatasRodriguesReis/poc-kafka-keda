@@ -1,0 +1,48 @@
+# Mock external API. Its pod also hosts the admin commands (create-topic, lag) through kubectl exec.
+apiVersion: v1
+kind: Service
+metadata:
+  name: slow-api
+  namespace: keda-lab
+spec:
+  selector:
+    app: slow-api
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slow-api
+  namespace: keda-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: slow-api
+  template:
+    metadata:
+      labels:
+        app: slow-api
+    spec:
+      containers:
+        - name: slow-api
+          image: keda-lab-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["node", "src/slow-api.mjs"]
+          env:
+            - name: LATENCY_MS
+              value: "250"
+          ports:
+            - containerPort: 8080
+          # TCP, not HTTP: a high LATENCY_MS must slow the API down, not mark it unready.
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 192Mi
